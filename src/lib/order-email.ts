@@ -5,37 +5,40 @@ const escapeHtml=(value:unknown)=>String(value??'').replace(/[&<>"']/g,char=>({'
 function optionsText(options:Record<string,unknown>={}){const values:string[]=[];if(options.tmobileRefillUsd)values.push(`T-Mobile refill: $${String(options.tmobileRefillUsd)} USD`);if(options.mobileNumber)values.push(`Mobile number: ${String(options.mobileNumber)}`);if(options.firstName)values.push(`First name: ${String(options.firstName)}`);if(options.lastName)values.push(`Last name: ${String(options.lastName)}`);if(options.imei)values.push(`IMEI: ${String(options.imei)}`);if(options.eid)values.push(`EID: ${String(options.eid)}`);if(options.zipCode)values.push(`ZIP code: ${String(options.zipCode)}`);if(options.email)values.push(`Email: ${String(options.email)}`);if(options.clothingSize)values.push(`Clothing size: ${String(options.clothingSize)}`);if(options.shoeSize)values.push(`Shoe size: ${String(options.shoeSize)}`);if(options.ringSize)values.push(`Ring size: ${String(options.ringSize)}`);if(options.customizationText)values.push(`Custom text: ${String(options.customizationText)}`);if(options.customizationImagePath)values.push('Custom image uploaded');return values;}
 function emailHtml(title:string,intro:string,orderId:string,items:OrderEmailLine[],total:number,currency:string,d?:OrderDeliveryDetails|null){
  const esc=escapeHtml;
+ const logo=`${(process.env.NEXT_PUBLIC_SITE_URL||'').replace(/\/+$/,'')}/email-logo.png`;
  const delivery=[
  ['Recipient',d?.receiverName],['Sender',d?.sender],['Sender WhatsApp',d?.senderWhatsappNumber],
  ['Recipient WhatsApp',d?.receiverWhatsappNumber||d?.whatsappNumber],
  ['Address',[d?.address,d?.apartment,d?.city,d?.state,d?.zipCode,d?.country].filter(Boolean).join(', ')],['Gift note',d?.note]
  ].filter(([,value])=>value);
- const caption='font:700 11px/18px Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#57654e';
- const line='padding:17px 0;border-top:1px solid #e4e5dd;vertical-align:top;word-break:break-word;overflow-wrap:anywhere';
+ const caption='font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#c90209';
+ const line='padding:16px 0;border-top:1px solid #f1dedd;vertical-align:top;word-break:break-word;overflow-wrap:anywhere';
  const rows=items.map(item=>{
   const details=[item.category,...optionsText(item.options)].filter(Boolean).map(esc).join('<br>');
   return `<tr><td style="${line};padding-right:10px"><strong>${esc(item.name)}</strong>
-  <div style="font-size:13px;line-height:20px;color:#566155">${details}</div>
-  <div style="font-size:13px;margin-top:5px">${esc(item.quantity)} × ${esc(money(item.unitAmount,currency))}</div></td>
+  <div style="font-size:13px;line-height:20px;color:#7a6262">${details}</div>
+  <div style="font-size:13px;margin-top:4px">${esc(item.quantity)} × ${esc(money(item.unitAmount,currency))}</div></td>
   <td align="right" style="${line};font-weight:bold">${esc(money(item.unitAmount*item.quantity,currency))}</td></tr>`;
  }).join('');
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <title>${esc(title)}</title><style>@media only screen and (max-width:480px){.pad{padding:22px 16px!important}.outer{padding:8px!important}.headline{font-size:27px!important;line-height:33px!important}}</style></head>
- <body style="margin:0;background:#f4f2ec;color:#1c211d;font:15px/23px Arial,sans-serif">
+ <title>${esc(title)}</title><style>@media only screen and (max-width:480px){.pad{padding-left:20px!important;padding-right:20px!important}.head{font-size:25px!important;line-height:31px!important}}</style></head>
+ <body style="margin:0;background:#fbf4f2;color:#2b1516;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:23px">
  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all">Payment received · ${esc(money(total,currency))} · Order ${esc(orderId.slice(0,8).toUpperCase())}</div>
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f2ec"><tr><td align="center" class="outer" style="padding:32px 12px">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fbf4f2"><tr><td align="center" style="padding:28px 12px">
  <!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->
- <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:600px;text-align:left;table-layout:fixed;font:15px/23px Arial,sans-serif;color:#1c211d">
- <tr><td bgcolor="#1c211d" class="pad" style="padding:24px 36px;border-bottom:4px solid #c96e4c;color:#fff;font:30px Georgia,serif">Steph<span style="color:#f2bf9f">Gifts</span></td></tr>
- <tr><td class="pad" style="padding:32px 36px;overflow-wrap:anywhere">
- <div style="${caption}">Payment received</div><h1 class="headline" style="margin:10px 0 12px;font:normal 34px/40px Georgia,serif">${esc(title)}</h1>
- <p style="margin:0 0 16px;color:#475246;word-break:break-word">${esc(intro)}</p>
- <p style="font-size:13px;line-height:19px;margin:0 0 26px;color:#566155;word-break:break-all">Order reference &nbsp;${esc(orderId)}</p>
- <table width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;font:15px/22px Arial,sans-serif;color:#1c211d">
+ <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:600px;text-align:left;table-layout:fixed;border-radius:18px;overflow:hidden;color:#2b1516">
+ <tr><td height="6" bgcolor="#e2030a" style="font-size:0;line-height:0">&nbsp;</td></tr>
+ <tr><td align="center" style="padding:28px 20px 8px"><img src="${esc(logo)}" width="120" alt="StephGifts" style="display:block;border:0;color:#5a0c0d;font:bold 26px Arial"></td></tr>
+ <tr><td align="center" class="pad" style="padding:18px 40px 24px">
+ <div style="${caption}">Payment received</div><h1 class="head" style="margin:10px 0 14px;font-size:30px;line-height:37px;color:#5a0c0d">${esc(title)}</h1>
+ <p style="margin:0;color:#5d4a4a;word-break:break-word">${esc(intro)}</p></td></tr>
+ <tr><td class="pad" style="padding:0 40px 34px;overflow-wrap:anywhere">
+ <div style="background:#fbf0ef;border-radius:12px;padding:14px 16px;margin-bottom:24px;font-size:13px;line-height:19px;word-break:break-all">Order reference<br><strong style="color:#5a0c0d">${esc(orderId)}</strong></div>
+ <table width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;font-size:15px;line-height:22px">
  <tr><th scope="col" align="left" width="60%" style="${caption};padding-bottom:9px">Order details</th><th scope="col" align="right" style="${caption};padding-bottom:9px">Amount</th></tr>
- ${rows}<tr bgcolor="#edf0e9"><td style="padding:16px 8px;font-weight:bold">Total paid</td><td align="right" style="padding:16px 8px 16px 0;font-weight:bold;overflow-wrap:anywhere">${esc(money(total,currency))}</td></tr></table>
- ${delivery.length?`<h2 style="font:24px Georgia,serif;margin:30px 0 14px">Gift delivery</h2>${delivery.map(([label,value])=>`<p style="margin:9px 0;word-break:break-word"><strong>${label}</strong><br>${esc(value).replace(/\\r?\\n/g,'<br>')}</p>`).join('')}`:''}
- </td></tr><tr><td bgcolor="#f9f8f4" class="pad" style="padding:20px 36px;color:#505a4f;font:13px/20px Arial,sans-serif;border-top:1px solid #e4e5dd">StephGifts &nbsp;·&nbsp; Keep this receipt for your records.</td></tr></table>
+ ${rows}<tr bgcolor="#5a0c0d" style="color:#ffffff"><td style="padding:16px 12px;font-weight:bold">Total paid</td><td align="right" style="padding:16px 12px 16px 0;font-weight:bold;overflow-wrap:anywhere">${esc(money(total,currency))}</td></tr></table>
+ ${delivery.length?`<h2 style="font-size:20px;color:#5a0c0d;margin:30px 0 12px">Gift delivery</h2>${delivery.map(([label,value])=>`<p style="margin:9px 0;word-break:break-word"><strong>${label}</strong><br>${esc(value).replace(/\r?\n/g,'<br>')}</p>`).join('')}`:''}
+ </td></tr><tr><td align="center" bgcolor="#5a0c0d" class="pad" style="padding:24px 36px;color:#f7dcdc;font-size:13px;line-height:21px"><strong style="color:#ffffff">StephGifts</strong><br><em>Delivering Love Worldwide and Keeping You Connected</em><br><br>Keep this receipt for your records.</td></tr></table>
  <!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>`;
 }
 export function buildOrderEmails(input:{orderId:string;customerEmail:string;merchantEmail:string;items:OrderEmailLine[];total:number;currency:string;delivery?:OrderDeliveryDetails|null}){
@@ -86,8 +89,25 @@ async function zohoSend(to:string,subject:string,html:string){
  return result.data.messageId?String(result.data.messageId):null;
 }
 
+// ZeptoMail (Zoho's transactional service): set ORDER_EMAIL_PROVIDER=zeptomail.
+async function zeptoSend(to:string,subject:string,html:string,text:string){
+ const key=process.env.ZEPTOMAIL_API_KEY?.trim().replace(/^Zoho-enczapikey\s+/i,'');
+ const from=process.env.ZEPTOMAIL_FROM_EMAIL?.trim();
+ const url=process.env.ZEPTOMAIL_API_URL?.trim()||'https://cpaas.zoho.com/v1.1/email';
+ if(!key||!from)throw new Error('Missing ZeptoMail server settings.');
+ const res=await fetch(url,{
+  method:'POST',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000),
+  headers:{Authorization:'Zoho-enczapikey '+key,'Content-Type':'application/json',Accept:'application/json'},
+  body:JSON.stringify({from:{address:from,name:'StephGifts'},to:[{email_address:{address:to}}],subject,htmlbody:html,textbody:text})
+ });
+ const result=await res.json().catch(()=>null);
+ if(!res.ok)throw new Error('ZeptoMail returned HTTP '+res.status+(result?.error?.code?' '+result.error.code:''));
+ return result?.request_id?String(result.request_id):null;
+}
+
 export async function sendTransactionalEmail(input:{kind:'merchant_summary'|'customer_confirmation';to:string;subject:string;html:string;text:string}){
  const provider=process.env.ORDER_EMAIL_PROVIDER?.trim().toLowerCase()||'emailjs';
+ if(provider==='zeptomail')return zeptoSend(input.to,input.subject,input.html,input.text);
  if(provider==='zoho')return zohoSend(input.to,input.subject,input.html);
  if(provider!=='emailjs')throw new Error('Unsupported order email provider.');
  const serviceId=process.env.EMAILJS_SERVICE_ID;const templateId=input.kind==='merchant_summary'?process.env.EMAILJS_MERCHANT_TEMPLATE_ID:process.env.EMAILJS_CUSTOMER_TEMPLATE_ID;const publicKey=process.env.EMAILJS_PUBLIC_KEY;const privateKey=process.env.EMAILJS_PRIVATE_KEY;
